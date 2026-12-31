@@ -140,8 +140,10 @@ function displayExtraListType(manager: SettingsManager, containerEl: HTMLElement
 function showArrayExample(arrShow: HTMLDivElement, manager: SettingsManager, arraySetting:ArraySetting) {
 	arrShow.empty();
 	const document = new DocumentFragment();
-	document.createDiv('array-show-title')
-		.innerHTML = `propertyName:${manager.handleArray(['value1', 'value2', 'value3'], arraySetting)}`;
+	document.createDiv({
+		cls: 'array-show-title',
+		text: `propertyName:${manager.handleArray(['value1', 'value2', 'value3'], arraySetting)}`
+	});
 
 	new Setting(arrShow)
 		.setName(i18nHelper.getMessage('120603'))

@@ -20,8 +20,10 @@ import DoubanPlugin from "../../main";
 function showStarExample(containerEl: HTMLElement, manager: SettingsManager) {
 	containerEl.empty();
 	const document = new DocumentFragment();
-	document.createDiv('score-show-title')
-		.innerHTML = `score: ${NumberUtil.getRateStar(EXAMPLE_RATE, EXAMPLE_RATE_MAX, {scoreSetting: manager.plugin.settings.scoreSetting})}`;
+	document.createDiv({
+		cls: 'score-show-title',
+		text: `score: ${NumberUtil.getRateStar(EXAMPLE_RATE, EXAMPLE_RATE_MAX, {scoreSetting: manager.plugin.settings.scoreSetting})}`
+	});
 
 	new Setting(containerEl)
 		.setName(i18nHelper.getMessage('120603'))
@@ -31,10 +33,15 @@ function showStarExample(containerEl: HTMLElement, manager: SettingsManager) {
 export function showFileExample(containerEl: HTMLElement, manager: SettingsManager) {
 	containerEl.empty();
 	const document = new DocumentFragment();
-	document.createDiv('file-path-example')
-		.innerHTML = `${i18nHelper.getMessage('121604')}<a href="https://book.douban.com/subject/2253379/">《简爱》</a>: ${VariableUtil.replaceSubject(EXAMPLE_SUBJECT_MAP, 
-		FileUtil.join(manager.plugin.settings.dataFilePath, manager.plugin.settings.dataFileNamePath + ".md"), SupportType.book, 
-		manager, 'path')}`;
+	const exampleEl = document.createDiv('file-path-example');
+	exampleEl.appendText(i18nHelper.getMessage('121604'));
+	exampleEl.createEl('a', {
+		text: '《简爱》',
+		attr: {href: 'https://book.douban.com/subject/2253379/'}
+	});
+	exampleEl.appendText(`: ${VariableUtil.replaceSubject(EXAMPLE_SUBJECT_MAP,
+		FileUtil.join(manager.plugin.settings.dataFilePath, manager.plugin.settings.dataFileNamePath + ".md"), SupportType.book,
+		manager, 'path')}`);
 
 	new Setting(containerEl)
 		.setName(i18nHelper.getMessage('120603'))

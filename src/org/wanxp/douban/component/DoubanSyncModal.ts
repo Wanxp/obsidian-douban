@@ -102,40 +102,54 @@ export class DoubanSyncModal extends Modal {
 	private showProgress(sliderDiv: HTMLDivElement, backgroundButton:ButtonComponent, stopButton:ButtonComponent) {
 		sliderDiv.empty();
 		new Setting(sliderDiv);
-		let progress = sliderDiv.createDiv('progress');
+		const progress = sliderDiv.createDiv('progress');
 		const {syncStatus} = this.plugin.statusHolder;
-		if (!this.plugin.statusHolder.syncStarted) {
-			progress.innerHTML = `<p>
-    <label for="file">${i18nHelper.getMessage('110033')}</label>
-    <progress class="obsidian_douban_sync_slider" max="${syncStatus.getTotal() == 0 ? 1:syncStatus.getTotal()}" value="${syncStatus.getHasHandle()}"> </progress> <span> ${syncStatus.getHasHandle()}/${syncStatus.getTotal()}:${i18nHelper.getMessage('110036')}  </span>
-</p>
-<p>
-<label for="file">${i18nHelper.getMessage('110092')}</label>
-<span>${i18nHelper.getMessage('110090', syncStatus.getTypeName(), syncStatus.getScopeName(), syncStatus.getAllTotal(), syncStatus.getTotal())}</span>
-</p>
-<p>
-<label for="file">${i18nHelper.getMessage('110091')}</label>
-<span>${syncStatus.getMessage()}</span>
-</p>
-`
+		const isStopped = !this.plugin.statusHolder.syncStarted;
+		const progressText = isStopped
+			? ` ${syncStatus.getHasHandle()}/${syncStatus.getTotal()}:${i18nHelper.getMessage('110036')} `
+			: ` ${syncStatus.getTotal() == 0 ? i18nHelper.getMessage('110043') : syncStatus.getHasHandle() + '/' + syncStatus.getTotal()} ${syncStatus.getHandle() == 0 ? '...' : i18nHelper.getMessage('110042') + ':' + TimeUtil.estimateTimeMsg(syncStatus.getNeedHandled(), syncStatus.getOverSize())} `;
+
+		const progressRow = progress.createEl('p');
+		progressRow.createEl('label', {
+			attr: {for: 'file'},
+			text: i18nHelper.getMessage('110033')
+		});
+		progressRow.appendText(' ');
+		progressRow.createEl('progress', {
+			cls: 'obsidian_douban_sync_slider',
+			attr: {
+				max: String(syncStatus.getTotal() == 0 ? 1 : syncStatus.getTotal()),
+				value: String(syncStatus.getHasHandle())
+			}
+		});
+		progressRow.appendText(' ');
+		progressRow.createEl('span', {text: progressText});
+
+		const summaryRow = progress.createEl('p');
+		summaryRow.createEl('label', {
+			attr: {for: 'file'},
+			text: i18nHelper.getMessage('110092')
+		});
+		summaryRow.appendText(' ');
+		summaryRow.createEl('span', {
+			text: i18nHelper.getMessage('110090', syncStatus.getTypeName(), syncStatus.getScopeName(), syncStatus.getAllTotal(), syncStatus.getTotal())
+		});
+
+		const errorRow = progress.createEl('p');
+		errorRow.createEl('label', {
+			attr: {for: 'file'},
+			text: i18nHelper.getMessage('110091')
+		});
+		errorRow.appendText(' ');
+		errorRow.createEl('span', {
+			text: syncStatus.getMessage()
+		});
+
+		if (isStopped) {
 			backgroundButton.setDisabled(true);
-			stopButton.setButtonText(i18nHelper.getMessage('110036'))
-			return;
+			stopButton.setButtonText(i18nHelper.getMessage('110036'));
 		}
-		progress.innerHTML = `<p>
-    <label for="file">${i18nHelper.getMessage('110033')}</label>
-    <progress class="obsidian_douban_sync_slider" max="${syncStatus.getTotal() == 0 ? 1:syncStatus.getTotal()}" value="${syncStatus.getHasHandle()}"> </progress> <span> ${syncStatus.getTotal() == 0 ? i18nHelper.getMessage('110043') : syncStatus.getHasHandle() + '/' + syncStatus.getTotal()}
-${syncStatus.getHandle() == 0? '...' : i18nHelper.getMessage('110042') + ':' + TimeUtil.estimateTimeMsg(syncStatus.getNeedHandled(), syncStatus.getOverSize())} </span>
-</p>
-<p>
-<label for="file">${i18nHelper.getMessage('110092')}</label>
-<span>${i18nHelper.getMessage('110090', syncStatus.getTypeName(), syncStatus.getScopeName(), syncStatus.getAllTotal(), syncStatus.getTotal())}</span>
-</p>
-<p>
-<label for="file">${i18nHelper.getMessage('110091')}</label>
-<span>${syncStatus.getMessage()}</span>
-</p>
-`}
+	}
 
 	private showSyncConfig(contentEl: HTMLElement) {
 		if (this.timer != null) {

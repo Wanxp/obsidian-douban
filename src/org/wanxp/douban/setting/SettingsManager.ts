@@ -10,7 +10,6 @@ import {DoubanPluginOnlineData} from "./model/DoubanPluginOnlineData";
 import {DoubanPluginOnlineSettings} from "./model/DoubanPluginOnlineSettings";
 import {DoubanPluginSubjectProperty} from "./model/DoubanPluginSubjectProperty";
 import HandleContext from "../data/model/HandleContext";
-import HtmlUtil from "../../utils/HtmlUtil";
 import {
 	ARRAY_NAME_PREFIX_NAME,
 	ArraySetting,
@@ -107,8 +106,7 @@ export default class SettingsManager {
 	}
 
 	handleArray(arr: string[], arraySetting:ArraySetting): string {
-		let result:string =  StringUtil.handleArray(arr, arraySetting);
-		return HtmlUtil.strToHtml(result);
+		return StringUtil.handleArray(arr, arraySetting);
 	}
 
 	async updateArraySetting(arraySetting: ArraySetting) {
